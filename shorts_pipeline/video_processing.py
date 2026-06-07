@@ -44,6 +44,9 @@ def crop_vertical_video(
     )
     try:
         output_name.parent.mkdir(parents=True, exist_ok=True)
+        temp_output = output_name.with_name(f".{output_name.stem}.tmp{output_name.suffix}")
+        if temp_output.exists():
+            temp_output.unlink()
         cmd = [
             "ffmpeg",
             "-y",
@@ -64,9 +67,10 @@ def crop_vertical_video(
             "-an",
             "-movflags",
             "+faststart",
-            str(output_name),
+            str(temp_output),
         ]
         run_subprocess(cmd, f"crop_vertical_video:{output_name.name}")
+        temp_output.replace(output_name)
         return output_name
     except Exception as exc:
         raise RuntimeError(f"Error while cutting video: {exc}") from exc
@@ -87,6 +91,9 @@ def crop_vertical_video_with_audio(
     )
     try:
         output_name.parent.mkdir(parents=True, exist_ok=True)
+        temp_output = output_name.with_name(f".{output_name.stem}.tmp{output_name.suffix}")
+        if temp_output.exists():
+            temp_output.unlink()
         cmd = [
             "ffmpeg",
             "-y",
@@ -98,10 +105,6 @@ def crop_vertical_video_with_audio(
             str(video_path),
             "-vf",
             "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920",
-            "-map",
-            "0:v:0",
-            "-map",
-            "0:a:0?",
             "-c:v",
             "libx264",
             "-preset",
@@ -112,11 +115,13 @@ def crop_vertical_video_with_audio(
             "aac",
             "-b:a",
             "192k",
+            "-shortest",
             "-movflags",
             "+faststart",
-            str(output_name),
+            str(temp_output),
         ]
         run_subprocess(cmd, f"crop_vertical_video_with_audio:{output_name.name}")
+        temp_output.replace(output_name)
         return output_name
     except Exception as exc:
         raise RuntimeError(f"Error while cutting video with audio: {exc}") from exc

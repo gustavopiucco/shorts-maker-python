@@ -11,8 +11,8 @@ This project generates vertical short clips from long videos using a fully local
 3. Ask Ollama for best clip suggestions.
 4. Render vertical clips (9:16).
 5. Export two variants per clip:
-   - `short_01.mp4`: with audio (default final output)
-   - `short_01_silent.mp4`: silent variant
+   - `short_01.mp4`: silent variant
+   - `short_01_with_audio.mp4`: with audio (default final output)
 
 ## 2. Core Files
 
@@ -41,8 +41,8 @@ source .venv/bin/activate && python -m pytest -q
 ## 4. Output Rules
 
 - Outputs are written to `outputs/` by default.
-- The expected final clip with sound is `short_XX.mp4`.
-- `short_XX_silent.mp4` is a helper artifact.
+- The expected final clip with sound is `short_XX_with_audio.mp4`.
+- `short_XX.mp4` is the silent variant.
 - Rendering is atomic in `video_processing.py` (temporary file then replace) to avoid corrupted MP4 files.
 
 ## 5. Change Policy For Agents
@@ -61,8 +61,8 @@ After editing pipeline or rendering logic:
 1. Run tests.
 2. Execute one real clip render.
 3. Confirm output streams:
-   - `short_XX.mp4` has video + audio
-   - `short_XX_silent.mp4` has video only
+   - `short_XX_with_audio.mp4` has video + audio
+   - `short_XX.mp4` has video only
 4. Confirm the MP4 is readable (no `moov atom not found`).
 
 ## 7. Safety Notes
